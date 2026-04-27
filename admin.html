@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - 𝐂𝐇𝐄𝐀𝐏 𝐎𝐓𝐏</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000000;
+            color: #ffffff;
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #000000;
+        }
+
+        .login-box {
+            background: #0a0a0a;
+            border: 1px solid #00ff88;
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #00ff88;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 20px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: #00ff88;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: #00ff88;
+            border: none;
+            border-radius: 12px;
+            color: #000;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,255,136,0.3);
+        }
+
+        .error-msg {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff4444;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 20px;
+            color: #ff4444;
+            font-size: 14px;
+            text-align: center;
+            display: none;
+        }
+
+        /* Admin Panel */
+        .admin-container {
+            display: none;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100%;
+            background: #0a0a0a;
+            border-right: 1px solid #1a1a1a;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar .logo {
+            font-size: 24px;
+            font-weight: 800;
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #1a1a1a;
+            margin-bottom: 20px;
+        }
+
+        .sidebar .logo span {
+            color: #00ff88;
+        }
+
+        .menu-item {
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 3px solid #00ff88;
+        }
+
+        .menu-item i {
+            margin-right: 10px;
+            color: #00ff88;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-card i {
+            font-size: 32px;
+            color: #00ff88;
+            margin-bottom: 10px;
+        }
+
+        .stat-card h3 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .card {
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: #00ff88;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+            display: block;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        th {
+            color: #00ff88;
+        }
+
+        .status-pending {
+            background: rgba(255, 165, 0, 0.2);
+            color: #ffa502;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .status-approved {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .status-completed {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0 3px;
+            font-weight: 500;
+        }
+
+        .btn-approve {
+            background: #00ff88;
+            color: #000;
+        }
+
+        .btn-reject {
+            background: #ff4444;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #ff4444;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            color: white;
+        }
+
+        .btn-primary {
+            background: #00ff88;
+            color: #000;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(255, 68, 68, 0.2);
+            border: 1px solid #ff4444;
+            color: #ff4444;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            .sidebar .logo span, .sidebar .menu-item span {
+                display: none;
+            }
+            .main-content {
+                margin-left: 70px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-box">
+            <h2><i class="fas fa-crown"></i> Admin Login</h2>
+            <div id="errorMsg" class="error-msg"></div>
+            <input type="text" id="username" placeholder="Username" autocomplete="off">
+            <input type="password" id="password" placeholder="Password">
+            <button class="login-btn" onclick="adminLogin()">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="admin-container">
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-crown"></i> <span>Admin</span>
+            </div>
+            <div class="menu-item active" onclick="showSection('dashboard')">
+                <i class="fas fa-tachometer-alt"></i> <span>Dashboard</span>
+            </div>
+            <div class="menu-item" onclick="showSection('users')">
+                <i class="fas fa-users"></i> <span>Users</span>
+            </div>
+            <div class="menu-item" onclick="showSection('deposits')">
+                <i class="fas fa-money-bill"></i> <span>Deposits</span>
+            </div>
+            <div class="menu-item" onclick="showSection('orders')">
+                <i class="fas fa-shopping-cart"></i> <span>Orders</span>
+            </div>
+            <div class="menu-item" onclick="showSection('promo')">
+                <i class="fas fa-tag"></i> <span>Promo Codes</span>
+            </div>
+            <div class="menu-item" onclick="showSection('settings')">
+                <i class="fas fa-cog"></i> <span>Settings</span>
+            </div>
+            <div class="logout-btn" onclick="adminLogout()">
+                <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Dashboard Section -->
+            <div id="dashboardSection">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <h3 id="totalUsers">0</h3>
+                        <p>Total Users</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <h3 id="totalRevenue">₹0</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h3 id="totalOrders">0</h3>
+                        <p>Total Orders</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h3 id="todayEarning">₹0</h3>
+                        <p>Today's Earning</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-chart-bar"></i> Quick Stats</h3>
+                    <div style="padding: 20px; text-align: center;">
+                        <p style="color: #888;">Last 7 days performance</p>
+                        <canvas id="revenueChart" style="max-height: 300px; width: 100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Section -->
+            <div id="usersSection" class="hidden">
+                <div class="card">
+                    <h3><i class="fas fa-users"></i> All Users</h3>
+                    <div style="overflow-x: auto;">
+                        <table id="usersTable">
+                            <thead>
+                                <tr><th>ID</th><th>Name</th><th>Email</th><th>Balance</th><th>Orders</th><th>Joined</th><th>Action</th></tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deposits Section -->
+            <div id="depositsSection" class="hidden">
+                <div class="card">
+                    <h3><i class="fas fa-money-bill"></i> Deposit Requests</h3>
+                    <div style="overflow-x: auto;">
+                        <table id="depositsTable">
+                            <thead>
+                                <tr><th>ID</th><th>User</th><th>Amount</th><th>Transaction ID</th><th>Date</th><th>Status</th><th>Action</th></tr>
+                            </thead>
+                            <tbody id="depositsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Section -->
+            <div id="ordersSection" class="hidden">
+                <div class="card">
+                    <h3><i class="fas fa-shopping-cart"></i> All Orders</h3>
+                    <div style="overflow-x: auto;">
+                        <table id="ordersTable">
+                            <thead>
+                                <tr><th>ID</th><th>User</th><th>Number</th><th>Service</th><th>Amount</th><th>OTP</th><th>Status</th><th>Date</th></tr>
+                            </thead>
+                            <tbody id="ordersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Promo Section -->
+            <div id="promoSection" class="hidden">
+                <div class="card">
+                    <h3><i class="fas fa-plus-circle"></i> Generate Promo Code</h3>
+                    <div class="form-group">
+                        <input type="number" id="promoAmount" placeholder="Discount Amount (₹)">
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="promoUses" placeholder="Number of uses" value="1">
+                    </div>
+                    <button class="btn-primary" onclick="generatePromo()">Generate Code</button>
+                    <div id="generatedCode" style="margin-top: 20px; background: #1a1a1a; padding: 15px; border-radius: 12px; display: none;"></div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-list"></i> Existing Promo Codes</h3>
+                    <div style="overflow-x: auto;">
+                        <table id="promoTable">
+                            <thead><tr><th>Code</th><th>Discount</th><th>Uses Left</th><th>Expiry</th><th>Action</th></tr></thead>
+                            <tbody id="promoTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settingsSection" class="hidden">
+                <div class="card">
+                    <h3><i class="fas fa-user-plus"></i> Add New Admin</h3>
+                    <div class="form-group">
+                        <input type="text" id="adminName" placeholder="Full Name">
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="adminEmail" placeholder="Email">
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="adminPass" placeholder="Password">
+                    </div>
+                    <button class="btn-primary" onclick="addNewAdmin()">Add Admin</button>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-database"></i> Backup & Export</h3>
+                    <button class="btn-primary" onclick="exportData()">Export All Data (JSON)</button>
+                    <button class="btn-primary" style="margin-left: 10px; background:#ff4444;" onclick="clearAllData()">Clear All Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Admin Credentials
+        const ADMIN_USERNAME = "nikunj_bhai";
+        const ADMIN_PASSWORD = "Nikunj143";
+
+        // Data storage
+        let users = [];
+        let deposits = [];
+        let orders = [];
+        let promoCodes = [];
+
+        // Load data from localStorage
+        function loadData() {
+            users = JSON.parse(localStorage.getItem('admin_users') || '[]');
+            deposits = JSON.parse(localStorage.getItem('admin_deposits') || '[]');
+            orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            promoCodes = JSON.parse(localStorage.getItem('admin_promos') || '[]');
+            
+            // Add demo data if empty
+            if (users.length === 0) {
+                users = [
+                    { id: 1, name: "Demo User", email: "demo@gmail.com", balance: 500, orders: 3, created_at: "2024-01-15" },
+                    { id: 2, name: "Test User", email: "test@gmail.com", balance: 1200, orders: 8, created_at: "2024-01-20" }
+                ];
+                localStorage.setItem('admin_users', JSON.stringify(users));
+            }
+            if (deposits.length === 0) {
+                deposits = [
+                    { id: 1, user_email: "demo@gmail.com", amount: 500, transaction_id: "TXN123456", status: "approved", date: "2024-01-15" },
+                    { id: 2, user_email: "test@gmail.com", amount: 1000, transaction_id: "TXN789012", status: "pending", date: "2024-01-20" }
+                ];
+                localStorage.setItem('admin_deposits', JSON.stringify(deposits));
+            }
+        }
+
+        // Admin Login
+        function adminLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                localStorage.setItem('admin_logged_in', 'true');
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                loadData();
+                loadAllData();
+                showSection('dashboard');
+            } else {
+                const errorDiv = document.getElementById('errorMsg');
+                errorDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Invalid username or password!';
+                errorDiv.style.display = 'block';
+                setTimeout(() => errorDiv.style.display = 'none', 3000);
+            }
+        }
+
+        function adminLogout() {
+            localStorage.removeItem('admin_logged_in');
+            location.reload();
+        }
+
+        // Check if already logged in
+        function checkAuth() {
+            if (localStorage.getItem('admin_logged_in') === 'true') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                loadData();
+                loadAllData();
+                showSection('dashboard');
+            }
+        }
+
+        // Show/Hide Sections
+        function showSection(section) {
+            document.querySelectorAll('.main-content > div').forEach(div => div.classList.add('hidden'));
+            document.getElementById(section + 'Section').classList.remove('hidden');
+            
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.menu-item').classList.add('active');
+        }
+
+        // Load all data
+        function loadAllData() {
+            loadUsers();
+            loadDeposits();
+            loadOrders();
+            loadPromos();
+            loadStats();
+            loadChart();
+        }
+
+        function loadUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>₹${user.balance}</td>
+                    <td>${user.orders || 0}</td>
+                    <td>${user.created_at}</td>
+                    <td><button class="btn-sm btn-delete" onclick="deleteUser(${user.id})">Delete</button></td>
+                </tr>
+            `).join('');
+            document.getElementById('totalUsers').innerText = users.length;
+        }
+
+        function loadDeposits() {
+            const tbody = document.getElementById('depositsTableBody');
+            tbody.innerHTML = deposits.map(deposit => `
+                <tr>
+                    <td>${deposit.id}</td>
+                    <td>${deposit.user_email}</td>
+                    <td>₹${deposit.amount}</td>
+                    <td>${deposit.transaction_id}</td>
+                    <td>${deposit.date}</td>
+                    <td><span class="status-${deposit.status}">${deposit.status}</span></td>
+                    <td>
+                        ${deposit.status === 'pending' ? `
+                            <button class="btn-sm btn-approve" onclick="approveDeposit(${deposit.id})">Approve</button>
+                            <button class="btn-sm btn-reject" onclick="rejectDeposit(${deposit.id})">Reject</button>
+                        ` : '-'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadOrders() {
+            const tbody = document.getElementById('ordersTableBody');
+            tbody.innerHTML = orders.map(order => `
+                <tr>
+                    <td>${order.id || order.order_id || '-'}</td>
+                    <td>${order.user_email || 'Guest'}</td>
+                    <td>${order.number}</td>
+                    <td>${order.service}</td>
+                    <td>₹${order.price}</td>
+                    <td><strong style="color:#00ff88">${order.otp || '-'}</strong></td>
+                    <td><span class="status-${order.status}">${order.status}</span></td>
+                    <td>${order.time || order.date || '-'}</td>
+                </tr>
+            `).join('');
+            document.getElementById('totalOrders').innerText = orders.length;
+        }
+
+        function loadPromos() {
+            const tbody = document.getElementById('promoTableBody');
+            tbody.innerHTML = promoCodes.map(promo => `
+                <tr>
+                    <td><strong style="color:#00ff88">${promo.code}</strong></td>
+                    <td>₹${promo.discount}</td>
+                    <td>${promo.uses_left}</td>
+                    <td>${promo.expiry || 'Never'}</td>
+                    <td><button class="btn-sm btn-delete" onclick="deletePromo('${promo.code}')">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function loadStats() {
+            const totalRevenue = orders.reduce((sum, o) => sum + (o.price || 0), 0);
+            const todayOrders = orders.filter(o => {
+                if (!o.time) return false;
+                const today = new Date().toDateString();
+                const orderDate = new Date(o.time).toDateString();
+                return orderDate === today;
+            });
+            const todayEarning = todayOrders.reduce((sum, o) => sum + (o.price || 0), 0);
+            
+            document.getElementById('totalRevenue').innerText = `₹${totalRevenue}`;
+            document.getElementById('todayEarning').innerText = `₹${todayEarning}`;
+        }
+
+        function loadChart() {
+            const ctx = document.getElementById('revenueChart')?.getContext('2d');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{
+                            label: 'Revenue (₹)',
+                            data: [1200, 1900, 1500, 2200, 2800, 3100, 2500],
+                            borderColor: '#00ff88',
+                            backgroundColor: 'rgba(0, 255, 136, 0.1)',
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { labels: { color: '#fff' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function approveDeposit(id) {
+            const deposit = deposits.find(d => d.id === id);
+            if (deposit) {
+                deposit.status = 'approved';
+                const user = users.find(u => u.email === deposit.user_email);
+                if (user) {
+                    user.balance += deposit.amount;
+                }
+                localStorage.setItem('admin_deposits', JSON.stringify(deposits));
+                localStorage.setItem('admin_users', JSON.stringify(users));
+                loadDeposits();
+                loadUsers();
+                loadStats();
+                alert('Deposit approved! Balance added to user.');
+            }
+        }
+
+        function rejectDeposit(id) {
+            const deposit = deposits.find(d => d.id === id);
+            if (deposit) {
+                deposit.status = 'rejected';
+                localStorage.setItem('admin_deposits', JSON.stringify(deposits));
+                loadDeposits();
+                alert('Deposit rejected!');
+            }
+        }
+
+        function deleteUser(id) {
+            if (confirm('Delete this user?')) {
+                users = users.filter(u => u.id !== id);
+                localStorage.setItem('admin_users', JSON.stringify(users));
+                loadUsers();
+            }
+        }
+
+        function generatePromo() {
+            const amount = document.getElementById('promoAmount').value;
+            const uses = document.getElementById('promoUses').value;
+            
+            if (!amount) {
+                alert('Enter discount amount!');
+                return;
+            }
+            
+            const code = 'OTP' + Math.random().toString(36).substring(2, 8).toUpperCase();
+            const promo = {
+                code: code,
+                discount: parseFloat(amount),
+                uses_left: parseInt(uses) || 1,
+                expiry: null
+            };
+            promoCodes.push(promo);
+            localStorage.setItem('admin_promos', JSON.stringify(promoCodes));
+            
+            document.getElementById('generatedCode').innerHTML = `
+                <strong>✅ New Promo Code Generated!</strong><br>
+                Code: <strong style="color:#00ff88; font-size:20px;">${code}</strong><br>
+                Discount: ₹${amount}<br>
+                Uses: ${uses}
+            `;
+            document.getElementById('generatedCode').style.display = 'block';
+            loadPromos();
+        }
+
+        function deletePromo(code) {
+            promoCodes = promoCodes.filter(p => p.code !== code);
+            localStorage.setItem('admin_promos', JSON.stringify(promoCodes));
+            loadPromos();
+        }
+
+        function addNewAdmin() {
+            const name = document.getElementById('adminName').value;
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPass').value;
+            
+            if (!name || !email || !password) {
+                alert('Fill all fields!');
+                return;
+            }
+            
+            users.push({
+                id: users.length + 1,
+                name: name,
+                email: email,
+                password: password,
+                balance: 0,
+                is_admin: true,
+                created_at: new Date().toISOString().split('T')[0]
+            });
+            localStorage.setItem('admin_users', JSON.stringify(users));
+            alert('New admin added!');
+            document.getElementById('adminName').value = '';
+            document.getElementById('adminEmail').value = '';
+            document.getElementById('adminPass').value = '';
+            loadUsers();
+        }
+
+        function exportData() {
+            const data = {
+                users: users,
+                deposits: deposits,
+                orders: orders,
+                promoCodes: promoCodes,
+                exportDate: new Date().toISOString()
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `otp_admin_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ WARNING: This will delete ALL data! Are you sure?')) {
+                localStorage.clear();
+                alert('All data cleared! Page will refresh.');
+                location.reload();
+            }
+        }
+
+        // Start
+        checkAuth();
+    </script>
+</body>
+</html>
